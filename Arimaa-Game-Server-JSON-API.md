@@ -223,7 +223,7 @@ Common response types from the server for various queries:
     If successful: `<Message>`  
     If not successful: `<Error>`
 
-    When the user is present and playing in a game, clients should send a heartbeat 
+    NOTE: When the user is present and playing in a game, clients should send a heartbeat 
     more frequently than every 15 seconds to indicate the presence of the user
     (this is used for the "gPresent" and "sPresent" fields in an active game and possibly for other heuristics)
 
