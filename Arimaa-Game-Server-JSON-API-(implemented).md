@@ -46,7 +46,7 @@ Queries:
     If not successful: `<Error>`
 
 * To post in a chat channel:  
-    `POST /chat/<ChatChannel>/leave {"username":<Username>,"auth":<ChatAuth>,"text":<String>}`  
+    `POST /chat/<ChatChannel>/post {"username":<Username>,"auth":<ChatAuth>,"text":<String>}`  
     If successful: `<Message>`  
     If not successful: `<Error>`
 
