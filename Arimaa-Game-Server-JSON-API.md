@@ -48,7 +48,7 @@ Common response types from the server for various queries:
 
         <ShortUserInfo> = {
           "username":<Username>,
-          "isBot"<Bool>,
+          "isBot"<Bool>
         }
 
 * The manner in which a game ended (others may be added in the future):  
@@ -93,7 +93,7 @@ Common response types from the server for various queries:
           "delay":<Int>,        #Length of time into a move before a player's clock actually begins decrementing
           "maxReserve":<Int>,   #OPTIONAL - if present, the maximum amount of time that can be stored
           "maxMoveTime":<Int>,  #OPTIONAL - if present, the maximum allowed time for a player to make one move
-          "maxGameTime":<Int>,  #OPTIONAL - if present, the maximum allowed time for the game
+          "maxGameTime":<Int>   #OPTIONAL - if present, the maximum allowed time for the game
         }
 
 * Surface-level information returned when querying about a game or games:  
@@ -101,7 +101,7 @@ Common response types from the server for various queries:
         <GameMetadata> = {
           "id":<GameID>,
           "numPly":<Int>, #Total number of half-moves made in the game (ex: {1g, 1s, 2g, 2s, 3g} = 5 ply)
-          "startTime":<Timestamp> #Time that the game (and the game clock) was started 
+          "startTime":<Timestamp>, #Time that the game (and the game clock) was started 
           "gUser":<ShortUserInfo>, #OPTIONAL - not present for unstarted games where nobody has joined as gold
           "sUser":<ShortUserInfo>, #OPTIONAL - not present for unstarted games where nobody has joined as silver
           "users":[<ShortUserInfo>,...] #Contains (max 2) users that have joined the game.
@@ -109,9 +109,9 @@ Common response types from the server for various queries:
           "sTC":<TimeControl>, #Time control for Silver
           "rated":<Bool>, #Whether the game is used for rating calculations
           "gameType":<GameType>,
-          "active":<Bool> #Whether the game is open or is being played right now
-          "started":<Bool> #Whether the game has started
-          "tags":[<String>,<String>,...] #Tags indicating games that belong to various events, etc.
+          "active":<Bool>, #Whether the game is open or is being played right now
+          "started":<Bool>, #Whether the game has started
+          "tags":[<String>,<String>,...], #Tags indicating games that belong to various events, etc.
           "result":<GameResult> #OPTIONAL - present if the game is finished
         }
 
@@ -121,7 +121,7 @@ Common response types from the server for various queries:
           "history":[<String>,<String>,...], #Move history in the order [1g,1s,2g,2s...] ex: ["Ra1","Ra7","Ra1n Ra2n Ra3n Ra4n"]
           "moveTimes":[<Timestamp>,<Timestamp>,...], #Time that each move was received and played
           "toMove":<String>,  #Next player to move, either "g" or "s"
-          "position":<BoardPosition>
+          "position":<BoardPosition>,
           "meta":<GameMetadata>,
           "lastMoveTime":<Timestamp>, #Time that the previous move was recieved and made
           "timeSpent":<Float>, #Seconds since the start of this move
@@ -236,7 +236,7 @@ Common response types from the server for various queries:
 
         POST /games/<GameID>/actions/move {
           "gameauth":<GameAuth>,
-          "move":<String>, #ex: Ra1n Ra2n Ra3e Rb3e Rc3x"
+          "move":<String>, #ex: "Ra1n Ra2n Ra3e Rb3e Rc3x"
           "plyNum:<Int>   #1g = 0, 1s = 1, 2g = 2, 2s = 3, ...
         }
 
