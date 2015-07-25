@@ -106,15 +106,15 @@ If not successful: `<Error>`
 
     In the event that a time control is displayed to the user as a single string, the following is a recommended
     format for display:  
-    `<initialTime>[+<increment>][~<delay>][(<maxClock> maxresv)]/[(<maxMoveTime> max/mv)][(max <accelAfter>t)]`   
+    `<initialTime>[+<increment>][~<delay>][(<maxReserve> maxresv)]/[(<maxMoveTime> max/mv)][(max <overtimeAfter>t)]`   
     where times are displayed using suffixes in {s,m,h,d} for seconds, minutes, hours, days, respectively.
 
     For example, a game with:  
-   `initialTime=930, delay=15, maxMoveTime=60, accelAfter=80`  
+   `initialTime=930, delay=15, maxMoveTime=60, overtimeAfter=80`  
     would be:  
     `15m30s~15s(1m max/mv)(max 80t)`  
     A postal game with:  
-    `initialTime=1209600,increment=129600,maxClock=1814400`  
+    `initialTime=1209600,increment=129600,maxReserve=1814400`  
      would be:  
     `14d+1d12h(21d maxresv)`
 
