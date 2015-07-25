@@ -290,9 +290,9 @@ If not successful: `<Error>`
 
 The "opponent" field should be the opponent that the creator of the game is declining to play.
 
-#### `/games/<GameID>/actions/heartbeat` 
+#### `/games/<GameID>/actions/heartbeat`
 To send a heartbeat:  
-`POST /games/<GameID>/actions/heartbeat {"gameAuth":<GameAuth>}` 
+`POST /games/<GameID>/actions/heartbeat {"gameAuth":<GameAuth>}`  
 If successful: `<Message>`  
 If not successful: `<Error>`
 
