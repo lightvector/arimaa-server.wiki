@@ -132,8 +132,8 @@ If not successful: `<Error>`
           "timeSpent":<Float>, #Seconds since the start of the current move
           "gTimeThisMove":<Float>, #Seconds on gold's clock at the start of the current move
           "sTimeThisMove":<Float>, #Seconds on silver's clock at the start of the current move
-          "gPresent":<Bool>, #Whether gold is present and connected to the game, always false if the game is finished
-          "sPresent":<Bool>  #Whether silver is present and connected to the game, always false if the game is finished
+          "gPresent":<Bool>, #Whether gold is present and connected to the game
+          "sPresent":<Bool>  #Whether silver is present and connected to the game
         }
 
 * Surface-level information returned when querying about a game or games:  
