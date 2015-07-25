@@ -106,7 +106,7 @@ If not successful: `<Error>`
 
     In the event that a time control is displayed to the user as a single string, the following is a recommended
     format for display:  
-    `<initialTime>[+<increment>][~<delay>][(<maxClock> cap)]/[(<maxMoveTime> max/mv)][(max <accelAfter>t)]`   
+    `<initialTime>[+<increment>][~<delay>][(<maxClock> maxresv)]/[(<maxMoveTime> max/mv)][(max <accelAfter>t)]`   
     where times are displayed using suffixes in {s,m,h,d} for seconds, minutes, hours, days, respectively.
 
     For example, a game with:  
