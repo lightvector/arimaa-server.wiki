@@ -20,25 +20,29 @@ Common response types from the server for various queries:
 * `<Error> = {"error":<String>}` - Ex: "Missing field 'field'", "Illegal move", ...
 
 ## Account-related Queries
-* To register an account:  
+#### `/accounts/register`
+To register an account:  
     `POST /accounts/register {"username":<Username>,"email":<String>,"password":<String>,"isBot":<Bool>}`  
     If successful: `{"username":<Username>,"auth":<Auth>}`  
     If not successful: `<Error>`
 
-* To request a password reset via email:  
-    `POST /accounts/forgotpassword {"username":<Username>,"email":<String>}`  
-    If successful: `<Message>`  
-    If not successful: `<Error>`
+#### `/accounts/forgotpassword`
+To request a password reset via email:  
+`POST /accounts/forgotpassword {"username":<Username>,"email":<String>}`  
+If successful: `<Message>`  
+If not successful: `<Error>`
 
-* To log in:  
-    `POST /accounts/login {"username":<Username>,"password":<String>}`  
-    If successful: `{"username":<Username>,"auth":<Auth>}`  
-    If not successful: `<Error>`
+#### `/accounts/login`
+To log in:  
+`POST /accounts/login {"username":<Username>,"password":<String>}`  
+If successful: `{"username":<Username>,"auth":<Auth>}`  
+If not successful: `<Error>`
 
-* To log out:  
-    `POST /accounts/logout {"auth":<Auth>}`  
-    If successful: `<Message>`  
-    If not successful: `<Error>`
+#### `/accounts/logout`
+To log out:  
+`POST /accounts/logout {"auth":<Auth>}`  
+If successful: `<Message>`  
+If not successful: `<Error>`
 
 
 ## Gameroom Queries
@@ -96,155 +100,227 @@ Common response types from the server for various queries:
           "maxGameTime":<Int>   #OPTIONAL - if present, the maximum allowed time for the game
         }
 
+* Information about an open game that players can join:  
+
+        <OpenGameData> = {
+          "creator":<ShortUserInfo>, #OPTIONAL - present if the game was user-created (versus automatically as part of an event)
+          "joined":[<ShortUserInfo>,...] #Users *other* than the creator requesting to join the game
+        }
+
+* Information about an active game being played right now:  
+
+        <ActiveGameData> = {
+          "moveStartTime":<Timestamp>, #Time that clock started running for the current move
+          "timeSpent":<Float>, #Seconds since the start of the current move
+          "gTimeThisMove":<Float>, #Seconds on gold's clock at the start of the current move
+          "sTimeThisMove":<Float>, #Seconds on silver's clock at the start of the current move
+          "gPresent":<Bool>, #Whether gold is present and connected to the game, always false if the game is finished
+          "sPresent":<Bool>  #Whether silver is present and connected to the game, always false if the game is finished
+        }
+
 * Surface-level information returned when querying about a game or games:  
 
         <GameMetadata> = {
           "id":<GameID>,
           "numPly":<Int>, #Total number of half-moves made in the game (ex: {1g, 1s, 2g, 2s, 3g} = 5 ply)
-          "startTime":<Timestamp>, #Time that the game (and the game clock) was started 
-          "gUser":<ShortUserInfo>, #OPTIONAL - not present for unstarted games where nobody has joined as gold
-          "sUser":<ShortUserInfo>, #OPTIONAL - not present for unstarted games where nobody has joined as silver
-          "users":[<ShortUserInfo>,...] #Contains (max 2) users that have joined the game.
+          "startTime":<Timestamp>, #OPTIONAL - Time that the game (and the game clock) was started 
+          "gUser":<ShortUserInfo>, #OPTIONAL - absent for open games where the gold player is not yet determined
+          "sUser":<ShortUserInfo>, #OPTIONAL - absent for open games where the silver player is not yet determined
           "gTC":<TimeControl>, #Time control for Gold
           "sTC":<TimeControl>, #Time control for Silver
           "rated":<Bool>, #Whether the game is used for rating calculations
           "gameType":<GameType>,
-          "active":<Bool>, #Whether the game is open or is being played right now
-          "started":<Bool>, #Whether the game has started
           "tags":[<String>,<String>,...], #Tags indicating games that belong to various events, etc.
+          "openGameData":<OpenGameData>, #OPTIONAL - present only for open games
+          "activeGameData":<ActiveGameData>, #OPTIONAL - present only for games being played right now
           "result":<GameResult> #OPTIONAL - present if the game is finished
         }
 
-* Detailed information returned when querying about a game being played:  
+* Information about the time a move was played:  
+
+        <MoveTime> = {
+          "start":<Timestamp>, #Time that the clock started counting time for this move
+          "time":<Timestamp> #Time that this move was received and played
+        }  
+    Most of the time, `start` will be the same as `time` of the previous move, but in the event of a game
+    resumption beginning on that move, it will be the time that the game was resumed.
+
+* Detailed information returned when querying about a game:  
 
         <GameState> = {
           "history":[<String>,<String>,...], #Move history in the order [1g,1s,2g,2s...] ex: ["Ra1","Ra7","Ra1n Ra2n Ra3n Ra4n"]
-          "moveTimes":[<Timestamp>,<Timestamp>,...], #Time that each move was received and played
+          "moveTimes":[<MoveTime>,<MoveTime>,...], #Time that each move was received and played
           "toMove":<String>,  #Next player to move, either "g" or "s"
           "position":<BoardPosition>,
           "meta":<GameMetadata>,
-          "lastMoveTime":<Timestamp>, #Time that the previous move was recieved and made
-          "timeSpent":<Float>, #Seconds since the start of this move
-          "gTimeThisMove":<Float>, #Seconds on gold's clock at the start of this move
-          "sTimeThisMove":<Float>, #Seconds on silver's's clock at the start of this move
-          "gPresent":<Bool>, #Whether gold is present and connected to the game, always false if the game is finished
-          "sPresent":<Bool>, #Whether silver is present and connected to the game, always false if the game is finished
-          "now":<Timestamp>  #Server timestamp as of the reporting of this gamestate
+          "now":<Timestamp>,  #Server timestamp as of the reporting of this gamestate
+          #Sequence number for polling queries, incremented on each update, starts at 0.
+          "sequence":<Int> #OPTIONAL - present for open or active games. 
         }
 
 ### Queries for Retrieving Games
-* To get the metadata about a single game:  
-    `GET /game/<GameID>/metadata`  
-    (will also accept old arimaa.com numeric game ids in place of `<GameID>`)
+#### `/games/<GameID>/metadata`
+To get the metadata about a single game:  
+`GET /games/<GameID>/metadata`  
+(will also accept old arimaa.com numeric game ids in place of `<GameID>`)
 
-    If successful: `<GameMetadata>`  
-    If not successful: `<Error>`  
+If successful: `<GameMetadata>`  
+If not successful: `<Error>`  
 
-* To get the metadata about a set of games:  
-    `GET /games/search?key=value&key=value&...`  
+#### `/games/search`
+To get the metadata about a set of games:  
+`GET /games/search?key=value&key=value&...`  
 
-    Legal keys and values:
+Legal keys and values:
 
-        player1=<UserName>  #Involves the given user
-        player2=<UserName>  #Involves the given user
-        gplayer=<UserName>  #Gold player is the given user
-        splayer=<UserName>  #Silver player is the given user
-        rated=<Bool>        #Require games to be rated or unrated
-        experimental=<Bool> #Require games to be experimental or not
-        active=<Bool>       #Require games to be active or not
-        limit=<Int>         #Limit the number of returned games to this many (default 100, max 1000)
-        mintime=<Int>       #game occurs on or after this timestamp
-        maxtime=<Int>       #game occurs on or before this timestamp
-        mindate=<String>    #ex: 2015-01-01, game occurs on or after this date in the given timezone
-        maxdate=<String>    #ex: 2015-01-01, game occurs on or before this date in the given timezone
-        zone=<String>       #Timezone for mindate and maxdate, default UTC
+    player1=<UserName>  #Involves the given user
+    player2=<UserName>  #Involves the given user
+    gplayer=<UserName>  #Gold player is the given user
+    splayer=<UserName>  #Silver player is the given user
+    rated=<Bool>        #Require games to be rated or unrated
+    experimental=<Bool> #Require games to be experimental or not
+    open=<Bool>         #Require games to be open or not
+    active=<Bool>       #Require games to be active or not
+    limit=<Int>         #Limit the number of returned games to this many (default 100, max 1000)
+    mintime=<Int>       #Game ends on or after this timestamp
+    maxtime=<Int>       #Game ends on or before this timestamp
+    mindate=<String>    #ex: 2015-01-01, game ends on or after this date in the given timezone
+    maxdate=<String>    #ex: 2015-01-01, game ends on or before this date in the given timezone
+    zone=<String>       #Timezone for mindate and maxdate, default UTC
 
-    If successful: `[<GameMetadata>,<GameMetadata>,...]`  
-    If not successful: `<Error>`
+If successful: `[<GameMetadata>,<GameMetadata>,...]`  
+If not successful: `<Error>`
 
-* To get the full state of a game:  
-    `GET /game/<GameID>/state`  
-    `GET /game/<GameID>/state?minPly=<INT>`  
-    `GET /game/<GameID>/state?minPly=<INT>&timeout=<INT>`  
-    (will also accept old arimaa.com numeric game ids in place of `<GameID>`)
+#### `/games/state`
+To get the full state of a game:  
+`GET /games/<GameID>/state`  
+`GET /games/<GameID>/state?minsequence=<INT>`  
+`GET /games/<GameID>/state?minsequence=<INT>&timeout=<INT>`  
+(will also accept old arimaa.com numeric game ids in place of `<GameID>`)
 
-    If successful: `<GameState>`  
-    If not successful: `<Error>`
+If successful: `<GameState>`  
+If not successful: `<Error>`
 
-    If `minPly` is specified, the current game is active, and `numPly < minPly`, then blocks until:
-    * Either "timeout" seconds have passed (default 15)
-    * The game ends (timeout, resignation, etc.)
-    * A move is played causing `numPly >= minPly`
+If `minsequence` is specified then blocks so long as:
+* Fewer than "timeout" seconds have passed (default 15, max 120).
+* The game remains open and/or active.
+* The latest gamestate has a `sequence` number less than or equal to `minsequence`.
+(returning immediately if any of these conditions are not true at the time of the query).
 
 ### Queries for Creating, Joining, and Playing Games
-* To create games:
+#### `/games/actions/create` 
+To create games:
 
-        #Standard game
-        POST /games/actions/create { 
-          "auth":<Auth>,
-          "tc":<TimeControl>,
-          "rated":<Bool>,
-          "gameType":"standard"
-        }
+    #Standard game
+    POST /games/actions/create { 
+      "auth":<Auth>,
+      "tc":<TimeControl>,
+      "rated":<Bool>,
+      "gameType":"standard"
+    }
 
-        #Handicap game
-        POST /games/actions/create { 
-          "auth":<Auth>,
-          "gTC":<TimeControl>,
-          "sTC":<TimeControl>,
-          "gameType":"handicap"
-        }
+    #Handicap game
+    POST /games/actions/create { 
+      "auth":<Auth>,
+      "gTC":<TimeControl>,
+      "sTC":<TimeControl>,
+      "gameType":"handicap"
+    }
 
-        #Game starting at a specific position
-        POST /games/actions/create { 
-          "auth":<Auth>,
-          "gTC":<TimeControl>,
-          "sTC":<TimeControl>,
-          "position":<BoardPosition>,
-          "toMove":<String>,  #Next player to move, either "g" or "s"
-          "gameType":"directsetup"
-        }
+    #Game starting at a specific position
+    POST /games/actions/create { 
+      "auth":<Auth>,
+      "gTC":<TimeControl>,
+      "sTC":<TimeControl>,
+      "position":<BoardPosition>,
+      "toMove":<String>,  #Next player to move, either "g" or "s"
+      "gameType":"directsetup"
+    }
 
-    If successful: `<GameMetadata>`  
-    If not successful: `<Error>`
+If successful: `{"state":<GameState>,"gameAuth"<GameAuth>}`  
+If not successful: `<Error>`
 
-* To join a game:  
-    `POST /games/<GameID>/actions/join {"auth":<Auth>}`  
-    If successful: `{"gameauth":<GameAuth>}`  
-    If not successful: `<Error>`
+Generally, clients should follow a game creation immediately with a `GET /games/<GameID>/state?minsequence=<INT>` 
+query in order to watch for other users joining. The creator of the game need not join the game, and the open game
+will be cleaned up if the creator leaves.
 
-* To leave a game:  
-    `POST /games/<GameID>/actions/leave {"gameauth":<GameAuth>}`  
-    If successful: `<Message>`  
-    If not successful: `<Error>`
+Additionally, the creator of a game should begin providing heartbeats via the `heartbeat`
+query below. Failing to send heartbeats and timing out will result in the open game being cleaned up.
 
-* To send a heartbeat:  
-    `POST /games/<GameID>/actions/heartbeat {"gameauth":<GameAuth>}`  
-    If successful: `<Message>`  
-    If not successful: `<Error>`
+#### `/games/<GameID>/actions/join` 
+To join an open game:  
+`POST /games/<GameID>/actions/join {"auth":<Auth>}`  
+If successful: `{"gameAuth":<GameAuth>}`  
+If not successful: `<Error>`
 
-    NOTE: When the user is present and playing in a game, clients should send a heartbeat 
-    more frequently than every 15 seconds to indicate the presence of the user
-    (this is used for the "gPresent" and "sPresent" fields in an active game and possibly for other heuristics)
+Generally, clients should follow a game joining immediately with a `GET /games/<GameID>/state`
+and/or `GET /games/<GameID>/state?minsequence=<INT>` query in order to watch for the game starting, or
+to watch for a decline of the join.
 
-* To resign a game:  
-    `POST /games/<GameID>/actions/resign {"gameauth":<GameAuth>}`  
-    If successful: `<Message>`  
-    If not successful: `<Error>`
+For a user-created game, the game will immediately start upon the other side sending a `accept` query,
+and the joining user does not need to send a `accept` query (although sending it anyways is harmless).  
+For a non-user-created game (the `creator` field is absent from `<OpenGameData>`), both joining users 
+must send a `accept` query to start the game.
 
-* To make a move:
+After joining, a client should begin providing heartbeats via the `heartbeat` query below. Failing to 
+send heartbeats and timing out will result in leaving the game.
 
-        POST /games/<GameID>/actions/move {
-          "gameauth":<GameAuth>,
-          "move":<String>, #ex: "Ra1n Ra2n Ra3e Rb3e Rc3x"
-          "plyNum:<Int>   #1g = 0, 1s = 1, 2g = 2, 2s = 3, ...
-        }
+#### `/games/<GameID>/actions/leave` 
+To leave a game:  
+`POST /games/<GameID>/actions/leave {"gameAuth":<GameAuth>}`  
+If successful: `<Message>`  
+If not successful: `<Error>`
 
-    If successful: `<Message>`  
-    If not successful: `<Error>`
+#### `/games/<GameID>/actions/accept` 
+To accept and begin a game with another player that has joined:  
+`POST /games/<GameID>/actions/accept {"gameAuth":<GameAuth>, "opponent":<Username>}`  
+If successful: `<Message>`  
+If not successful: `<Error>`
+
+The "opponent" field should be the opponent that the current user is accepting to play.
+
+For a user-created game, only the creator of the game needs to accept to start the game.  
+For a non-user-created game, both joining users must send accept query to start the game.
+
+#### `/games/<GameID>/actions/decline` 
+To decline a join of a game from another player:  
+`POST /games/<GameID>/actions/decline {"gameAuth":<GameAuth>, "opponent":<Username>}`  
+If successful: `<Message>`  
+If not successful: `<Error>`
+
+The "opponent" field should be the opponent that the creator of the game is declining to play.
+
+#### `/games/<GameID>/actions/heartbeat` 
+To send a heartbeat:  
+`POST /games/<GameID>/actions/heartbeat {"gameAuth":<GameAuth>}` 
+If successful: `<Message>`  
+If not successful: `<Error>`
+
+NOTE: When the user is present in an active or open game, clients should send a heartbeat 
+more frequently than every 15 seconds to indicate the presence of the user. This is used for
+the "gPresent" and "sPresent" fields in an active game, as well as for cleaning up open games or
+join requests upon timeout.
+
+#### `/games/<GameID>/actions/resign` 
+To resign a game:  
+`POST /games/<GameID>/actions/resign {"gameAuth":<GameAuth>}`  
+If successful: `<Message>`  
+If not successful: `<Error>`
+
+#### `/games/<GameID>/actions/move` 
+To make a move:
+
+    POST /games/<GameID>/actions/move {
+      "gameAuth":<GameAuth>,
+      "move":<String>, #ex: "Ra1n Ra2n Ra3e Rb3e Rc3x"
+      "plyNum:<Int>   #1g = 0, 1s = 1, 2g = 2, 2s = 3, ...
+    }
+
+If successful: `<Message>`  
+If not successful: `<Error>`
 
 ## To Do
 * How do we prevent spamming of registration of new accounts?
 * Should we add a country field to user information for registration? What format should countries or country codes be in?
 * Add queries for finding and viewing stats about users
-
+* General query throttling in appropriate spots
