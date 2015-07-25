@@ -93,12 +93,30 @@ If not successful: `<Error>`
         <TimeControl> = {
           #All values are in seconds
           "initialTime":<Int>,  #The initial amount of time a player begins with on the clock
-          "increment":<Int>,    #Time added to a player's clock after the completion of each move
-          "delay":<Int>,        #Length of time into a move before a player's clock actually begins decrementing
-          "maxReserve":<Int>,   #OPTIONAL - if present, the maximum amount of time that can be stored
-          "maxMoveTime":<Int>,  #OPTIONAL - if present, the maximum allowed time for a player to make one move
-          "maxGameTime":<Int>   #OPTIONAL - if present, the maximum allowed time for the game
+          "increment":<Int>,    #OPTIONAL - Time added to a player's clock at the beginning of each move.
+          "delay":<Int>,        #OPTIONAL - Length of time into a move before a player's clock actually begins decrementing.
+          "maxReserve":<Int>,   #OPTIONAL - if present, cap player's clock to this amount at each end of turn.
+          "maxMoveTime":<Int>,  #OPTIONAL - if present, the maximum allowed time for a player to make one move.
+
+          #Option for soft-capping the maximum total length of a game.
+          #If present, after this many full turns pass, go into overtime and thereafter decrease "increment" and "delay" 
+          #exponentially, on average halving every 20 full turns.
+          "overtimeAfter":<Int> #OPTIONAL
         }
+
+    In the event that a time control is displayed to the user as a single string, the following is a recommended
+    format for display:  
+    `<initialTime>[+<increment>][~<delay>][(<maxClock> cap)]/[(<maxMoveTime> max/mv)][(max <accelAfter>t)]`   
+    where times are displayed using suffixes in {s,m,h,d} for seconds, minutes, hours, days, respectively.
+
+    For example, a game with:  
+   `initialTime=930, delay=15, maxMoveTime=60, accelAfter=80`  
+    would be:  
+    `15m30s~15s(1m max/mv)(max 80t)`  
+    A postal game with:  
+    `initialTime=1209600,increment=129600,maxClock=1814400`  
+     would be:  
+    `14d+1d12h(21d maxresv)`
 
 * Information about an open game that players can join:  
 
@@ -133,7 +151,8 @@ If not successful: `<Error>`
           "tags":[<String>,<String>,...], #Tags indicating games that belong to various events, etc.
           "openGameData":<OpenGameData>, #OPTIONAL - present only for open games
           "activeGameData":<ActiveGameData>, #OPTIONAL - present only for games being played right now
-          "result":<GameResult> #OPTIONAL - present if the game is finished
+          "result":<GameResult>, #OPTIONAL - present if the game is finished
+          "now":<Timestamp>  #Server timestamp as of the reporting of this metadata
         }
 
 * Information about the time a move was played:  
@@ -153,7 +172,6 @@ If not successful: `<Error>`
           "toMove":<String>,  #Next player to move, either "g" or "s"
           "position":<BoardPosition>,
           "meta":<GameMetadata>,
-          "now":<Timestamp>,  #Server timestamp as of the reporting of this gamestate
           #Sequence number for polling queries, incremented on each update, starts at 0.
           "sequence":<Int> #OPTIONAL - present for open or active games. 
         }
