@@ -158,7 +158,7 @@ If not successful: `<Error>`
 * Information about the time a move was played:  
 
         <MoveTime> = {
-          "start":<Timestamp>, #Time that the clock started counting time for this move
+          "start":<Timestamp>, #Time that the clock (or delay) started running for this move
           "time":<Timestamp> #Time that this move was received and played
         }  
     Most of the time, `start` will be the same as `time` of the previous move, but in the event of a game
