@@ -100,7 +100,7 @@ If not successful: `<Error>`
 
           #Option for soft-capping the maximum total length of a game.
           #If present, after this many full turns pass, go into overtime and thereafter decrease "increment" and "delay" 
-          #exponentially, on average halving every 20 full turns.
+          #exponentially, multiplying by (1-1/30) each turn (on average, halving approximately every 20 full turns).
           "overtimeAfter":<Int> #OPTIONAL
         }
 
