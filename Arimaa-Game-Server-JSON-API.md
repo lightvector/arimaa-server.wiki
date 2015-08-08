@@ -223,6 +223,7 @@ If `minsequence` is specified then blocks so long as:
 * Fewer than "timeout" seconds have passed (default 15, max 120).
 * The game remains open and/or active.
 * The latest gamestate has a `sequence` number less than or equal to `minsequence`.
+
 (returning immediately if any of these conditions are not true at the time of the query).
 
 ### Queries for Creating, Joining, and Playing Games
