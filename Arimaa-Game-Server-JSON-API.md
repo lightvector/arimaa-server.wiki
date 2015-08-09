@@ -1,6 +1,6 @@
 # Arimaa Game Server JSON API
 
-Below is a description of the server queries actually implemented so far.
+Below is a description of the server queries implemented so far for the back-end of the site.
 
 All requests and responses are in JSON.
 
