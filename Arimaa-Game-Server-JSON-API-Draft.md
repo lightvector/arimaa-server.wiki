@@ -1,6 +1,8 @@
 # Arimaa Game Server JSON API Draft
 
-The below is a draft of the API to be implemented by the back-end JSON server for the site. Comments and discussion are welcome! 
+The below is the original draft of the API to be implemented by the back-end JSON server for the site. See [Arimaa Game Server JSON API] for the actual implemented API as well planned changes.
+
+---
 
 All requests and responses are in JSON.
 
