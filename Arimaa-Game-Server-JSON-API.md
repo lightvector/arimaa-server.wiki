@@ -55,7 +55,7 @@ If not successful: `<Error>`
 * Short publicly viewable information returned when querying about a user:
 
         <ShortUserInfo> = {
-          "username":<Username>,
+          "name":<Username>,
           "isBot":<Bool>  # TODO - UNIMPLEMENTED!!! (field not present currently)
           "rating":<Double>  # TODO - UNIMPLEMENTED!!! (field not present currently)
         }
