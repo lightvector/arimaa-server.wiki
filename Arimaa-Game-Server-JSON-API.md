@@ -22,24 +22,24 @@ Common response types from the server for various queries:
 * `<Message> = {"message":<String>}` - Ex: "Ok", "Move 3g accepted",...
 * `<Error> = {"error":<String>}` - Ex: "Missing field 'field'", "Illegal move", ...
 
+## Common Query Behavior
+All queries return `<Error>` if not successful.
+
 ## Account-related Queries
 #### `/accounts/register`
 To register an account:  
     `POST /accounts/register {"username":<Username>,"email":<String>,"password":<String>,"isBot":<Bool>}`  
     If successful: `{"username":<Username>,"siteAuth":<SiteAuth>}`  
-    If not successful: `<Error>`
 
 #### `/accounts/forgotpassword` (TODO - unimplemented)
 To request a password reset via email:  
 `POST /accounts/forgotpassword {"username":<Username>,"email":<String>}`  
 If successful: `<Message>`  
-If not successful: `<Error>`
 
 #### `/accounts/login`
 To log in:  
 `POST /accounts/login {"username":<Username>,"password":<String>}`  
 If successful: `{"username":<Username>,"siteAuth":<SiteAuth>}`  
-If not successful: `<Error>`
 
 NOTE: Usernames are *not* case specific for logging in. However, the case used for registration will be remembered and used for display to other users, regardless of the login case. The username returned upon success from this query will have the registration case, rather than the login case.
 
@@ -47,7 +47,6 @@ NOTE: Usernames are *not* case specific for logging in. However, the case used f
 To log out:  
 `POST /accounts/logout {"siteAuth":<SiteAuth>}`  
 If successful: `<Message>`  
-If not successful: `<Error>`
 
 ## Gameroom Queries
 
@@ -188,7 +187,6 @@ To get the metadata about a single game:
 (will also accept old arimaa.com numeric game ids in place of `<GameID>` - TODO Unimplemented)
 
 If successful: `<GameMetadata>`  
-If not successful: `<Error>`  
 
 #### `/games/search` (TODO - unimplemented)
 To get the metadata about a set of games:  
@@ -212,7 +210,6 @@ Legal keys and values:
     zone=<String>       #Timezone for mindate and maxdate, default UTC
 
 If successful: `[<GameMetadata>,<GameMetadata>,...]`  
-If not successful: `<Error>`
 
 #### `/games/<GameID>/state`
 To get the full state of a game:  
@@ -222,7 +219,6 @@ To get the full state of a game:
 (will also accept old arimaa.com numeric game ids in place of `<GameID>`)
 
 If successful: `<GameState>`  
-If not successful: `<Error>`
 
 If `minSequence` is specified then blocks so long as:
 * Fewer than "timeout" seconds have passed (default 15, max 120).
@@ -262,7 +258,6 @@ To create games:
     }
 
 If successful: `{"state":<GameState>,"gameAuth"<GameAuth>}`  
-If not successful: `<Error>`
 
 Generally, clients should follow a game creation immediately with a `GET /games/<GameID>/state?minSequence=<INT>` 
 query in order to watch for other users joining. The creator of the game need not join the game, and the open game
@@ -275,7 +270,6 @@ query below. Failing to send heartbeats and timing out will result in the open g
 To join an open game:  
 `POST /games/<GameID>/actions/join {"siteAuth":<SiteAuth>}`  
 If successful: `{"gameAuth":<GameAuth>}`  
-If not successful: `<Error>`
 
 Generally, clients should follow a game joining immediately with a `GET /games/<GameID>/state`
 and/or `GET /games/<GameID>/state?minSequence=<INT>` query in order to watch for the game starting, or
@@ -293,13 +287,11 @@ send heartbeats and timing out will result in leaving the game.
 To leave a game:  
 `POST /games/<GameID>/actions/leave {"gameAuth":<GameAuth>}`  
 If successful: `<Message>`  
-If not successful: `<Error>`
 
 #### `/games/<GameID>/actions/accept` 
 To accept and begin a game with another player that has joined:  
 `POST /games/<GameID>/actions/accept {"gameAuth":<GameAuth>, "opponent":<Username>}`  
 If successful: `<Message>`  
-If not successful: `<Error>`
 
 The "opponent" field should be the opponent that the current user is accepting to play.
 
@@ -310,7 +302,6 @@ For a non-user-created game, both joining users must send accept query to start 
 To decline a join of a game from another player:  
 `POST /games/<GameID>/actions/decline {"gameAuth":<GameAuth>, "opponent":<Username>}`  
 If successful: `<Message>`  
-If not successful: `<Error>`
 
 The "opponent" field should be the opponent that the creator of the game is declining to play.
 
@@ -318,7 +309,6 @@ The "opponent" field should be the opponent that the creator of the game is decl
 To send a heartbeat:  
 `POST /games/<GameID>/actions/heartbeat {"gameAuth":<GameAuth>}`  
 If successful: `<Message>`  
-If not successful: `<Error>`
 
 NOTE: When the user is present in an active or open game, clients should send a heartbeat 
 more frequently than every 15 seconds to indicate the presence of the user. This is used for
@@ -329,7 +319,6 @@ join requests upon timeout.
 To resign a game:  
 `POST /games/<GameID>/actions/resign {"gameAuth":<GameAuth>}`  
 If successful: `<Message>`  
-If not successful: `<Error>`
 
 #### `/games/<GameID>/actions/move` (TODO - Partially implemented - all moves are considered illegal currently)
 To make a move:
@@ -341,7 +330,6 @@ To make a move:
     }
 
 If successful: `<Message>`  
-If not successful: `<Error>`
 
 
 ## Chat Queries
@@ -362,26 +350,22 @@ If not successful: `<Error>`
 * To join a chat channel:  
     `POST /chat/<ChatChannel>/join {"username":<Username>}`  
     If successful: `{"username":<Username>,"auth":<ChatAuth>}`  
-    If not successful: `<Error>`
 
 #### `/chat/<ChatChannel>/leave`
 * To leave a chat channel:  
     `POST /chat/<ChatChannel>/leave {"username":<Username>,"auth":<ChatAuth>}`  
     If successful: `<Message>`  
-    If not successful: `<Error>`
 
 #### `/chat/<ChatChannel>/post`
 * To post in a chat channel:  
     `POST /chat/<ChatChannel>/post {"username":<Username>,"auth":<ChatAuth>,"text":<String>}`  
     If successful: `<Message>`  
-    If not successful: `<Error>`
 
 #### `/chat/<ChatChannel>/`
 * To get the chat from a channel:  
     `GET /chat/<ChatChannel>/`  
     `GET /chat/<ChatChannel>/?minId=<Long>,minTime=<Timestamp>,doWait=<Bool>`  
     If successful: `{"lines":[<ChatLine>,<ChatLine>,...]}`  
-    If not successful: `<Error>`
 
     Parameters `minId` and/or `minTime` can be used to filter returned chat lines to only those with at least
     the specified id or timestamp. 
