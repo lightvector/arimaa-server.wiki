@@ -235,15 +235,20 @@ To create games:
     POST /games/actions/create { 
       "siteAuth":<SiteAuth>,
       "tc":<TimeControl>,
+      "gUser":<Username>, #OPTIONAL - specify a fixed user to play this side
+      "sUser":<Username>, #OPTIONAL - specify a fixed user to play this side
       "rated":<Bool>,
       "gameType":"standard"
     }
 
-    #Handicap game (TODO - unimplemented)
+    #Handicap game 
+    #Time controls are separate, and setup moves including fewer than the full set of 16 pieces are legal.
     POST /games/actions/create { 
       "siteAuth":<SiteAuth>,
       "gTC":<TimeControl>,
       "sTC":<TimeControl>,
+      "gUser":<Username>, #OPTIONAL - specify a fixed user to play this side
+      "sUser":<Username>, #OPTIONAL - specify a fixed user to play this side
       "gameType":"handicap"
     }
 
@@ -320,7 +325,7 @@ To resign a game:
 `POST /games/<GameID>/actions/resign {"gameAuth":<GameAuth>}`  
 If successful: `<Message>`  
 
-#### `/games/<GameID>/actions/move` (TODO - Partially implemented - all moves are considered illegal currently)
+#### `/games/<GameID>/actions/move`
 To make a move:
 
     POST /games/<GameID>/actions/move {
