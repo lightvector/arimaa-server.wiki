@@ -3,6 +3,8 @@
 Below is a description of the server queries implemented so far for the back-end of the site, as well as those to be implemented. 
 NOTE: At the moment, because the server is still in development, the format and behavior of any query or response is still subject to change.
 
+API is as of https://github.com/lightvector/arimaa-server/commit/3010d7e872f94090d79e3ef78b775a6f1f0caef3
+
 All requests and responses are in JSON.
 
 All paths are relative to the subpath under which the server is running, for example:  
