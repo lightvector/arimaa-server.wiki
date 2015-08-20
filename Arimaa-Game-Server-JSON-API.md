@@ -391,3 +391,4 @@ If successful: `<Message>`
 * Should we add a country field to user information for registration? What format should countries or country codes be in?
 * Add queries for finding and viewing stats about users
 * General query throttling in appropriate spots
+* Asynchronous game creation for postal games.  (One player creates game, logs off, then another player accepts.)
