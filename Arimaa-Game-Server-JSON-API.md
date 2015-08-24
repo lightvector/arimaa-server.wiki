@@ -3,7 +3,8 @@
 Below is a description of the server queries implemented so far for the back-end of the site, as well as those to be implemented. 
 NOTE: At the moment, because the server is still in development, the format and behavior of any query or response is still subject to change.
 
-API is as of https://github.com/lightvector/arimaa-server/commit/3010d7e872f94090d79e3ef78b775a6f1f0caef3
+API is as of 
+https://github.com/lightvector/arimaa-server/commit/45280951445d37420365c48d52a9d6247e791e30
 
 All requests and responses are in JSON.
 
@@ -355,17 +356,17 @@ If successful: `<Message>`
 ### Queries:
 #### `/chat/<ChatChannel>/join`
 * To join a chat channel:  
-    `POST /chat/<ChatChannel>/join {"username":<Username>}`  
-    If successful: `{"username":<Username>,"auth":<ChatAuth>}`  
+    `POST /chat/<ChatChannel>/join {"siteAuth":<SiteAuth>}`  
+    If successful: `{"chatAuth":<ChatAuth>}`  
 
 #### `/chat/<ChatChannel>/leave`
 * To leave a chat channel:  
-    `POST /chat/<ChatChannel>/leave {"username":<Username>,"auth":<ChatAuth>}`  
+    `POST /chat/<ChatChannel>/leave {"chatAuth":<ChatAuth>}`  
     If successful: `<Message>`  
 
 #### `/chat/<ChatChannel>/post`
 * To post in a chat channel:  
-    `POST /chat/<ChatChannel>/post {"username":<Username>,"auth":<ChatAuth>,"text":<String>}`  
+    `POST /chat/<ChatChannel>/post {"chatAuth":<ChatAuth>,"text":<String>}`  
     If successful: `<Message>`  
 
 #### `/chat/<ChatChannel>/`
