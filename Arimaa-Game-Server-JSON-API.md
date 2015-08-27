@@ -4,7 +4,7 @@ Below is a description of the server queries implemented so far for the back-end
 NOTE: At the moment, because the server is still in development, the format and behavior of any query or response is still subject to change.
 
 API is as of 
-https://github.com/lightvector/arimaa-server/commit/45280951445d37420365c48d52a9d6247e791e30
+https://github.com/lightvector/arimaa-server/commit/3cafd931fae62cd2eb4ca3019ae98e892bdc3db6
 
 All requests and responses are in JSON.
 
@@ -73,6 +73,7 @@ If successful: `<Message>`
           "f" - If game ended by forfeit
           "i" - If game ended by submission of an illegal move (applies to bots only)
           "a" - If game was adjourned without a winner
+          "x" - If game was interrupted in the middle of play (such as by a server crash)
       
 
 * Specifies alternative types of games that could be played:
@@ -92,7 +93,9 @@ If successful: `<Message>`
 
 * Board positions:  
 
-        #FEN-style string, ex:"rrrrrrrr/chdemdhc/8/8/4E/1H4H/C1DM1D1C/RRRRRRRR"
+        #Board written in FEN-order (a8-h8, a7-h7, ... a1-h1) 
+        #but without compression of empty spaces and with dots for spaces
+        #ex:"rrrrrrrr/chdemdhc/......../......../....E.../.H....H./C.DM.D.C/RRRRRRRR"
         <BoardPosition> = <String> 
 
 * Information about the time control for a player in a game:  
@@ -125,11 +128,16 @@ If successful: `<Message>`
      would be:  
     `14d+1d12h(21d maxresv)`
 
+    Games whose possible reserve (`initialTime` capped at `maxReserve`) is at least 2 days or whose normal per-move 
+    time (`increment + delay`, capped at `maxMoveTime`) is at least 2 hours for at least one player will be 
+    considered postal games for the purposes of game search and display and game handling and cleanup details.
+
 * Information about an open game that players can join:  
 
         <OpenGameData> = {
           "creator":<ShortUserInfo>, #OPTIONAL - present if the game was user-created (versus automatically as part of an event)
           "joined":[<ShortUserInfo>,...] #Users joined and ready to start the game, including the creator.
+          "creationTime":<TimeStamp> #Time that this game was first opened
         }
 
 * Information about an active game being played right now:  
@@ -154,11 +162,13 @@ If successful: `<Message>`
           "gTC":<TimeControl>, #Time control for Gold
           "sTC":<TimeControl>, #Time control for Silver
           "rated":<Bool>, #Whether the game is used for rating calculations
+          "postal":<Bool>, #Whether the game is a postal game
           "gameType":<GameType>,
           "tags":[<String>,<String>,...], #Tags indicating games that belong to various events, etc.
           "openGameData":<OpenGameData>, #OPTIONAL - present only for open games
           "activeGameData":<ActiveGameData>, #OPTIONAL - present only for games being played right now
           "result":<GameResult>, #OPTIONAL - present if the game is finished
+          "position":<BoardPosition>,
           "now":<Timestamp>  #Server timestamp as of the reporting of this metadata
         }
 
@@ -177,42 +187,43 @@ If successful: `<Message>`
           "history":[<String>,<String>,...], #Move history in the order [1g,1s,2g,2s...] ex: ["Ra1","Ra7","Ra1n Ra2n Ra3n Ra4n"]
           "moveTimes":[<MoveTime>,<MoveTime>,...], #Time that each move was received and played
           "toMove":<String>,  #Next player to move, either "g" or "s"
-          "position":<BoardPosition>, #TODO - UNIMPLEMENTED!!! (field not present currently)
           "meta":<GameMetadata>,
           #Sequence number for polling queries, incremented on each update, starts at 0.
           "sequence":<Int> #OPTIONAL - present for open or active games. 
         }
 
 ### Queries for Retrieving Games
-#### `/games/<GameID>/metadata` (TODO - unimplemented)
+#### `/games/<GameID>/metadata`
 To get the metadata about a single game:  
 `GET /games/<GameID>/metadata`  
 (will also accept old arimaa.com numeric game ids in place of `<GameID>` - TODO Unimplemented)
 
 If successful: `<GameMetadata>`  
 
-#### `/games/search` (TODO - unimplemented)
+#### `/games/search`
 To get the metadata about a set of games:  
 `GET /games/search?key=value&key=value&...`  
 
 Legal keys and values:
 
-    player1=<UserName>  #Involves the given user
-    player2=<UserName>  #Involves the given user
-    gplayer=<UserName>  #Gold player is the given user
-    splayer=<UserName>  #Silver player is the given user
-    rated=<Bool>        #Require games to be rated or unrated
-    experimental=<Bool> #Require games to be experimental or not
-    open=<Bool>         #Require games to be open or not
-    active=<Bool>       #Require games to be active or not
-    limit=<Int>         #Limit the number of returned games to this many (default 100, max 1000)
-    mintime=<Int>       #Game ends on or after this timestamp
-    maxtime=<Int>       #Game ends on or before this timestamp
-    mindate=<String>    #ex: 2015-01-01, game ends on or after this date in the given timezone
-    maxdate=<String>    #ex: 2015-01-01, game ends on or before this date in the given timezone
-    zone=<String>       #Timezone for mindate and maxdate, default UTC
+    open=<Bool>         #Require games to be open or not, default false
+    active=<Bool>       #Require games to be active or not, default false
+    rated=<Bool>        #Require games to be rated or not
+    postal=<Bool>       #Require games to be postal or not 
+    gameType=<String>   #Restrict to games with a certain gameType
+    user1=<UserName>    #Involves the given user
+    user2=<UserName>    #Involves the given user
+    gUser=<UserName>    #Gold player is the given user
+    sUser=<UserName>    #Silver player is the given user
+    minTime=<Timestamp> #Game ends on or after this, or for open/active games, created/started on or after this
+    maxTime=<Timestamp> #Game ends on or before this, or for open/active games, created/started on or before this
+    minDate=<String>    #ex: 2015-01-01, game ends on or after this date in the given timezone, TODO - Not implemented
+    maxDate=<String>    #ex: 2015-01-01, game ends on or before this date in the given timezone, TODO - Not implemented
+    zone=<String>       #Timezone for mindate and maxdate, default UTC, TODO - Not implemented
+    limit=<Int>         #Limit the number of returned games to this many (default 50, max 1000)
 
 If successful: `[<GameMetadata>,<GameMetadata>,...]`  
+Games returned are sorted in order of decreasing ending time, or if `open=true` or `active=true` was provided, in order of decreasing created/started time.
 
 #### `/games/<GameID>/state`
 To get the full state of a game:  
@@ -393,3 +404,4 @@ If successful: `<Message>`
 * Add queries for finding and viewing stats about users
 * General query throttling in appropriate spots
 * Asynchronous game creation for postal games.  (One player creates game, logs off, then another player accepts.)
+* Think about and rework the tags field
