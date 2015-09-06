@@ -4,7 +4,7 @@ Below is a description of the server queries implemented so far for the back-end
 NOTE: At the moment, because the server is still in development, the format and behavior of any query or response is still subject to change.
 
 API is as of 
-https://github.com/lightvector/arimaa-server/commit/3cafd931fae62cd2eb4ca3019ae98e892bdc3db6
+https://github.com/lightvector/arimaa-server/commit/3cafd931fae62cd2eb4ca3019ae98e892bdc3db6m
 
 All requests and responses are in JSON.
 
@@ -237,7 +237,7 @@ If successful: `<GameState>`
 If `minSequence` is specified then blocks so long as:
 * Fewer than "timeout" seconds have passed (default 15, max 120).
 * The game remains open and/or active.
-* The latest gamestate has a `sequence` number less than or equal to `minSequence`.
+* The latest gamestate has a `sequence` number less than to `minSequence`.
 
 (returning immediately if any of these conditions are not true at the time of the query).
 
