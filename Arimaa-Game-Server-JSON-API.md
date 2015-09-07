@@ -4,7 +4,7 @@ Below is a description of the server queries implemented so far for the back-end
 NOTE: At the moment, because the server is still in development, the format and behavior of any query or response is still subject to change.
 
 API is as of 
-https://github.com/lightvector/arimaa-server/commit/3cafd931fae62cd2eb4ca3019ae98e892bdc3db6m
+https://github.com/lightvector/arimaa-server/commit/4f0ad407903e90cfc58110c49020857e9dce6b1e
 
 All requests and responses are in JSON.
 
