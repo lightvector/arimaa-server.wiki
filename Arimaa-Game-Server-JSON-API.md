@@ -241,6 +241,12 @@ If `minSequence` is specified then blocks so long as:
 
 (returning immediately if any of these conditions are not true at the time of the query).
 
+#### `/games/<GameID>/stateStream`
+Websocket streaming interface for gamestates.
+
+Server messages are of the form: `<GameState>` or `<Error>`  
+All messages by the client will be ignored.
+
 ### Queries for Creating, Joining, and Playing Games
 #### `/games/actions/create` 
 To create games:
@@ -375,6 +381,12 @@ If successful: `<Message>`
     `POST /chat/<ChatChannel>/leave {"chatAuth":<ChatAuth>}`  
     If successful: `<Message>`  
 
+#### `/chat/<ChatChannel>/heartbeat`
+* To send a heartbeat to a chat channel:  
+    `POST /chat/<ChatChannel>/heartbeat {"chatAuth":<ChatAuth>}`  
+    If successful: `<Message>`  
+    Clients should heartbeat more frequently than once every 2 minutes to stay connected to a chat channel.
+
 #### `/chat/<ChatChannel>/post`
 * To post in a chat channel:  
     `POST /chat/<ChatChannel>/post {"chatAuth":<ChatAuth>,"text":<String>}`  
@@ -397,6 +409,23 @@ If successful: `<Message>`
     * Approximately 15 seconds have passed.
     * A new line of chat does meet the desired filter conditions.
     * An internal server event happens that causes the query to return despite having no new lines.
+
+#### `/chat/<ChatChannel>/socket`
+Websocket two-way communication interface for chat.
+
+Server messages are of the form:
+
+    {"chatAuth":<ChatAuth>} #response to any join action
+    <ChatLine>              #whenever a new message is posted to the chat
+    <Error>                 #in response to invalid queries or possibly server-side errors
+
+Client messages must be of the form:
+
+    {"action":"join","text":<SiteAuth>}  #join the chat as a specific user
+    {"action":"post","text":<String>}    #post a message to the chat, only legal if successfully joined      
+
+Although normal http queries can be performed using the "chatAuth" returned in response to a join message,
+it is not necessary to do so when using this interface (for example, the `heartbeat` query is unnecessary).
 
 ## To Do
 * How do we prevent spamming of registration of new accounts?
