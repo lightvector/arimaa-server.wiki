@@ -44,6 +44,8 @@ To log in:
 `POST /accounts/login {"username":<Username>,"password":<String>}`  
 If successful: `{"username":<Username>,"siteAuth":<SiteAuth>}`  
 
+NOTE: For this particular query, an email address is also acceptable for the "username".
+
 NOTE: Usernames are *not* case specific for logging in. However, the case used for registration will be remembered and used for display to other users, regardless of the login case. The username returned upon success from this query will have the registration case, rather than the login case.
 
 #### `/accounts/logout`
