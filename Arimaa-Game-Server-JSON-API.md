@@ -4,7 +4,7 @@ Below is a description of the server queries implemented so far for the back-end
 NOTE: At the moment, because the server is still in development, the format and behavior of any query or response is still subject to change.
 
 API is as of 
-https://github.com/lightvector/arimaa-server/commit/4f0ad407903e90cfc58110c49020857e9dce6b1e
+https://github.com/lightvector/arimaa-server/commit/e2663fdea9e0ad415a89c690e5b40cf1c8c4bcb8
 
 All requests and responses are in JSON.
 
@@ -206,21 +206,29 @@ To get the metadata about a set of games:
 
 Legal keys and values:
 
-    open=<Bool>         #Require games to be open or not, default false
-    active=<Bool>       #Require games to be active or not, default false
-    rated=<Bool>        #Require games to be rated or not
-    postal=<Bool>       #Require games to be postal or not 
-    gameType=<String>   #Restrict to games with a certain gameType
-    user1=<UserName>    #Involves the given user
-    user2=<UserName>    #Involves the given user
-    gUser=<UserName>    #Gold player is the given user
-    sUser=<UserName>    #Silver player is the given user
-    minTime=<Timestamp> #Game ends on or after this, or for open/active games, created/started on or after this
-    maxTime=<Timestamp> #Game ends on or before this, or for open/active games, created/started on or before this
-    minDate=<String>    #ex: 2015-01-01, game ends on or after this date in the given timezone, TODO - Not implemented
-    maxDate=<String>    #ex: 2015-01-01, game ends on or before this date in the given timezone, TODO - Not implemented
-    zone=<String>       #Timezone for mindate and maxdate, default UTC, TODO - Not implemented
-    limit=<Int>         #Limit the number of returned games to this many (default 50, max 1000)
+    open=<Bool>          #Require games to be open or not, default false
+    active=<Bool>        #Require games to be active or not, default false
+    rated=<Bool>         #Require games to be rated or not
+    postal=<Bool>        #Require games to be postal or not 
+    gameType=<String>    #Restrict to games with a certain gameType
+    user1=<UserName>     #Involves the given user
+    user2=<UserName>     #Involves the given user
+    gUser=<UserName>     #Gold player is the given user
+    sUser=<UserName>     #Silver player is the given user
+    creator=<UserName>   #Game creator is the specified user. Must also specify open=true.
+    creatorNot=<UserName>#Game creator is NOT the specified user. Must also specify open=true.
+    minTime=<Timestamp>  #Game ends on or after this, or for open/active games, created/started on or after this
+    maxTime=<Timestamp>  #Game ends on or before this, or for open/active games, created/started on or before this
+    minDateTime=<String> #Same as minTime, but parses a date+time+zone string.*
+    maxDateTime=<String> #Same as minTime, but parses a date+time+zone string.*
+    zone=<String>        #Timezone for mindate and maxdate, default UTC, TODO - Not implemented
+    limit=<Int>          #Limit the number of returned games to this many (default 50, max 1000)
+
+    * Accepted datetime formats are ISO8601 and similar: "yyyy-MM-dd'T'HH-mm-ss" plus a timezone. 
+      Timezones can be specified both as "(+|-)ZZ:ZZ" such as "+05:00" or "-06:00" 
+      or by tz database id such as "America/San_Francisco" or "Europe/London".
+      Both zone and time of day are optional, with zone defaulting to UTC and time of day defaulting to 00:00:00.
+      Ex: "2015-06-01", "2015-09-01T15:00:00-06:00", "2015-01-01 America/New_York"
 
 If successful: `[<GameMetadata>,<GameMetadata>,...]`  
 Games returned are sorted in order of decreasing ending time, or if `open=true` or `active=true` was provided, in order of decreasing created/started time.
