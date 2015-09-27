@@ -254,7 +254,8 @@ If `minSequence` is specified then blocks so long as:
 #### `/games/<GameID>/stateStream`
 Websocket streaming interface for gamestates.
 
-Server messages are of the form: `<GameState>` or `<Error>`  
+Server messages are of the form: `<GameState>` or `<Error>` or single newline (the latter of which is sent occasionally by the server to avoid timeout).
+
 All messages by the client will be ignored.
 
 ### Queries for Creating, Joining, and Playing Games
@@ -428,6 +429,7 @@ Server messages are of the form:
     {"chatAuth":<ChatAuth>} #response to any join action
     <ChatLine>              #whenever a new message is posted to the chat
     <Error>                 #in response to invalid queries or possibly server-side errors
+    <a blank line>          #sent occasionally by server to prevent some timeouts in some cases
 
 Client messages must be of the form:
 
