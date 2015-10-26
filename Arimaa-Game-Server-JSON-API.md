@@ -4,7 +4,7 @@ Below is a description of the server queries implemented so far for the back-end
 NOTE: At the moment, because the server is still in development, the format and behavior of any query or response is still subject to change.
 
 API is as of 
-https://github.com/lightvector/arimaa-server/commit/e2663fdea9e0ad415a89c690e5b40cf1c8c4bcb8
+https://github.com/lightvector/arimaa-server/commit/a1d6253db262a672dca832e51a97f9ac9d7936b6
 
 All requests and responses are in JSON.
 
@@ -172,6 +172,9 @@ If successful: `<Message>`
           "result":<GameResult>, #OPTIONAL - present if the game is finished
           "position":<BoardPosition>,
           "now":<Timestamp>  #Server timestamp as of the reporting of this metadata
+
+          #Sequence number for polling queries, incremented on each update, starts at 0.
+          "sequence":<Long> #OPTIONAL - present for open or active games. 
         }
 
 * Information about the time a move was played:  
@@ -190,8 +193,6 @@ If successful: `<Message>`
           "moveTimes":[<MoveTime>,<MoveTime>,...], #Time that each move was received and played
           "toMove":<String>,  #Next player to move, either "g" or "s"
           "meta":<GameMetadata>,
-          #Sequence number for polling queries, incremented on each update, starts at 0.
-          "sequence":<Int> #OPTIONAL - present for open or active games. 
         }
 
 ### Queries for Retrieving Games
@@ -252,7 +253,9 @@ If `minSequence` is specified then blocks so long as:
 (returning immediately if any of these conditions are not true at the time of the query).
 
 #### `/games/<GameID>/stateStream`
-Websocket streaming interface for gamestates.
+Websocket streaming interface for gamestates. 
+
+WARNING!!!: Websockets are buggy in the current server due to bugs in the underlying scala web libraries.
 
 Server messages are of the form: `<GameState>` or `<Error>` or single newline (the latter of which is sent occasionally by the server to avoid timeout).
 
@@ -293,7 +296,7 @@ To create games:
       "gameType":"directsetup"
     }
 
-If successful: `{"state":<GameState>,"gameAuth"<GameAuth>}`  
+If successful: `{"gameID":<GameID>,"gameAuth"<GameAuth>}`  
 
 Generally, clients should follow a game creation immediately with a `GET /games/<GameID>/state?minSequence=<INT>` 
 query in order to watch for other users joining. The creator of the game need not join the game, and the open game
@@ -422,7 +425,9 @@ If successful: `<Message>`
     * An internal server event happens that causes the query to return despite having no new lines.
 
 #### `/chat/<ChatChannel>/socket`
-Websocket two-way communication interface for chat.
+Websocket two-way communication interface for chat.  
+
+WARNING!!!: Websockets are buggy in the current server due to bugs in the underlying scala web libraries.
 
 Server messages are of the form:
 
