@@ -4,7 +4,7 @@ Below is a description of the server queries implemented so far for the back-end
 NOTE: At the moment, because the server is still in development, the format and behavior of any query or response is still subject to change.
 
 API is as of 
-https://github.com/lightvector/arimaa-server/commit/a1d6253db262a672dca832e51a97f9ac9d7936b6
+https://github.com/lightvector/arimaa-server/commit/54a6c1dbbf5aaa223281cb83e06eb583cd3215d8
 
 All requests and responses are in JSON.
 
@@ -52,6 +52,11 @@ NOTE: Usernames are *not* case specific for logging in. However, the case used f
 To log out:  
 `POST /accounts/logout {"siteAuth":<SiteAuth>}`  
 If successful: `<Message>`  
+
+#### `/accounts/authLoggedIn`
+To check whether a given siteAuth is valid or not:  
+`POST /accounts/login {"siteAuth":<SiteAuth>}`  
+If successful: `{"value":<Boolean>}`  
 
 ## Gameroom Queries
 
@@ -199,9 +204,20 @@ If successful: `<Message>`
 #### `/games/<GameID>/metadata`
 To get the metadata about a single game:  
 `GET /games/<GameID>/metadata`  
+`GET /games/<GameID>/metadata?minSequence=<INT>`  
+`GET /games/<GameID>/metadata?minSequence=<INT>&timeout=<INT>`  
 (will also accept old arimaa.com numeric game ids in place of `<GameID>` - TODO Unimplemented)
 
 If successful: `<GameMetadata>`  
+
+If `minSequence` is specified then blocks so long as:
+* Fewer than "timeout" seconds have passed (default 20, max 120).
+* The game remains open and/or active.
+* The latest gamestate has a `sequence` number less than `minSequence`.
+
+(returning immediately if any of these conditions are not true at the time of the query).
+
+In the case of a timeout, also returns the latest game state (even if it doesn't satisfy `minSequence`) rather than returning an error.
 
 #### `/games/search`
 To get the metadata about a set of games:  
@@ -241,16 +257,18 @@ To get the full state of a game:
 `GET /games/<GameID>/state`  
 `GET /games/<GameID>/state?minSequence=<INT>`  
 `GET /games/<GameID>/state?minSequence=<INT>&timeout=<INT>`  
-(will also accept old arimaa.com numeric game ids in place of `<GameID>`)
+(will also accept old arimaa.com numeric game ids in place of `<GameID>` - TODO Unimplemented)
 
 If successful: `<GameState>`  
 
 If `minSequence` is specified then blocks so long as:
-* Fewer than "timeout" seconds have passed (default 15, max 120).
+* Fewer than "timeout" seconds have passed (default 20, max 120).
 * The game remains open and/or active.
 * The latest gamestate has a `sequence` number less than `minSequence`.
 
 (returning immediately if any of these conditions are not true at the time of the query).
+
+In the case of a timeout, also returns the latest game state (even if it doesn't satisfy `minSequence`) rather than returning an error.
 
 #### `/games/<GameID>/stateStream`
 Websocket streaming interface for gamestates. 
@@ -326,6 +344,8 @@ send heartbeats and timing out will result in leaving the game.
 To leave a game:  
 `POST /games/<GameID>/actions/leave {"gameAuth":<GameAuth>}`  
 If successful: `<Message>`  
+
+Leaving a game will leave the game for all gameAuths for this game for this user.
 
 #### `/games/<GameID>/actions/accept` 
 To accept and begin a game with another player that has joined:  
