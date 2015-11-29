@@ -4,7 +4,7 @@ Below is a description of the server queries implemented so far for the back-end
 NOTE: At the moment, because the server is still in development, the format and behavior of any query or response is still subject to change.
 
 API is as of 
-https://github.com/lightvector/arimaa-server/commit/54a6c1dbbf5aaa223281cb83e06eb583cd3215d8
+https://github.com/lightvector/arimaa-server/commit/bff64eb8ebc79bec8eab2070f7264520c7ddfdd9
 
 All requests and responses are in JSON.
 
@@ -34,10 +34,46 @@ To register an account:
     `POST /accounts/register {"username":<Username>,"email":<String>,"password":<String>,"isBot":<Bool>}`  
     If successful: `{"username":<Username>,"siteAuth":<SiteAuth>}`  
 
-#### `/accounts/forgotpassword` (TODO - unimplemented)
-To request a password reset via email:  
-`POST /accounts/forgotpassword {"username":<Username>,"email":<String>}`  
+#### `/accounts/forgotPassword`
+To request a password reset:  
+`POST /accounts/forgotPassword {"username":<Username>}`  
 If successful: `<Message>`  
+
+Triggers an email to the specified user.
+NOTE: For this particular query, an email address is also acceptable for the "username".
+
+#### `/accounts/resetPassword`
+To request a password reset:  
+`POST /accounts/resetPassword {"username":<Username>,"resetAuth":<String>,"password":<String>}`  
+If successful: `<Message>`  
+
+"resetAuth" should be the authentication token received from the email triggered by the forgotPassword query.
+
+#### `/accounts/changePassword`
+To request an email address change:  
+`POST /accounts/changePassword{"username":<Username>,"password":<String>,"siteAuth":<SiteAuth>,"newPassword":<String>}`  
+If successful: `<Message>`  
+
+#### `/accounts/changeEmail`
+To request an email address change:  
+`POST /accounts/changeEmail {"username":<Username>,"password":<String>,"siteAuth":<SiteAuth>,"newEmail":<String>}`  
+If successful: `<Message>`  
+
+Triggers an email to the new address for confirmation of the change.
+
+#### `/accounts/confirmChangeEmail`
+To request an email address change:  
+`POST /accounts/confirmChangeEmail {"username":<Username>,"changeAuth":<String>}`  
+If successful: `<Message>`  
+
+"changeAuth" should be the authentication token received from the email triggered by the changeEmail query.
+
+#### `/accounts/resetPassword`
+To request a password reset:  
+`POST /accounts/resetPassword {"username":<Username>,"resetAuth":<String>,"password":<String>}`  
+If successful: `<Message>`  
+
+"resetAuth" should be the authentication token received from the email triggered by the forgotPassword query.
 
 #### `/accounts/login`
 To log in:  
@@ -48,6 +84,11 @@ NOTE: For this particular query, an email address is also acceptable for the "us
 
 NOTE: Usernames are *not* case specific for logging in. However, the case used for registration will be remembered and used for display to other users, regardless of the login case. The username returned upon success from this query will have the registration case, rather than the login case.
 
+#### `/accounts/loginGuest`
+To log in without creating a permanent account:  
+`POST /accounts/login {"username":<Username>}`  
+If successful: `{"username":<Username>,"siteAuth":<SiteAuth>}`  
+
 #### `/accounts/logout`
 To log out:  
 `POST /accounts/logout {"siteAuth":<SiteAuth>}`  
@@ -55,8 +96,13 @@ If successful: `<Message>`
 
 #### `/accounts/authLoggedIn`
 To check whether a given siteAuth is valid or not:  
-`POST /accounts/login {"siteAuth":<SiteAuth>}`  
+`POST /accounts/authLoggedIn {"siteAuth":<SiteAuth>}`  
 If successful: `{"value":<Boolean>}`  
+
+#### `/accounts/usersLoggedIn`
+To get a list of all logged-in users:  
+`POST /accounts/usersLoggedIn {}`  
+If successful: `{"users":[ShortUserInfo,ShortUserInfo,...]}`  
 
 ## Gameroom Queries
 
