@@ -68,13 +68,6 @@ If successful: `<Message>`
 
 "changeAuth" should be the authentication token received from the email triggered by the changeEmail query.
 
-#### `/accounts/resetPassword`
-To request a password reset:  
-`POST /accounts/resetPassword {"username":<Username>,"resetAuth":<String>,"password":<String>}`  
-If successful: `<Message>`  
-
-"resetAuth" should be the authentication token received from the email triggered by the forgotPassword query.
-
 #### `/accounts/login`
 To log in:  
 `POST /accounts/login {"username":<Username>,"password":<String>}`  
