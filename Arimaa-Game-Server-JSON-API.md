@@ -4,11 +4,11 @@ Below is a description of the server queries implemented so far for the back-end
 NOTE: At the moment, because the server is still in development, the format and behavior of any query or response is still subject to change.
 
 API is as of 
-https://github.com/lightvector/arimaa-server/commit/bff64eb8ebc79bec8eab2070f7264520c7ddfdd9
+https://github.com/lightvector/arimaa-server/commit/508d564523279553f8ef9ec519ab734056dbd870
 
 All requests and responses are in JSON.
 
-All paths are relative to the subpath under which the server is running, for example:  
+All paths are relative to the subpath under which the API server is running, for example:  
 http://playarimaa.org/api/
 
 ## Common Data Types
@@ -104,8 +104,9 @@ If successful: `{"users":[ShortUserInfo,ShortUserInfo,...]}`
 
         <ShortUserInfo> = {
           "name":<Username>,
-          "isBot":<Bool>  # TODO - UNIMPLEMENTED!!! (field not present currently)
-          "rating":<Double>  # TODO - UNIMPLEMENTED!!! (field not present currently)
+          "rating":<Double>,
+          "isBot":<Bool>,
+          "isGuest":<Bool>
         }
 
 * The manner in which a game ended (others may be added in the future):  
@@ -429,6 +430,7 @@ To make a move:
 
 If successful: `<Message>`  
 
+Moves should be sent in standard Arimaa notation (http://arimaa.com/arimaa/learn/notation.html). A move of "resign" and "resigns" are both alternative ways to resign in addition to the `/games/<GameID>/actions/resign` query. Undos/takebacks are not supported.
 
 ## Chat Queries
 
@@ -464,6 +466,11 @@ If successful: `<Message>`
 * To post in a chat channel:  
     `POST /chat/<ChatChannel>/post {"chatAuth":<ChatAuth>,"text":<String>}`  
     If successful: `<Message>`  
+
+#### `/chat/<ChatChannel>/usersLoggedIn`
+To get a list of all logged-in users:  
+`POST /chat/<ChatChannel>/usersLoggedIn {}`  
+If successful: `{"users":[ShortUserInfo,ShortUserInfo,...]}`  
 
 #### `/chat/<ChatChannel>/`
 * To get the chat from a channel:  
