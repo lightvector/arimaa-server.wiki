@@ -135,7 +135,10 @@ If successful: `{"users":[ShortUserInfo,ShortUserInfo,...]}`
         <GameResult> = {
           "winner":<String>, #"g" or "s", or "n" if there was no winner
           "reason":<EndingReason>,
-          "endTime":<Timestamp>
+          "endTime":<Timestamp>,
+          #Whether this game was counted for statistics/ratings (as opposed to being invalidated for being too short or manually)
+          #Normally, games where the losing player never made any moves are not counted, even if otherwise marked as rated games.
+          "countForStats":<Boolean> 
         }
 
 * Board positions:  
@@ -208,7 +211,7 @@ If successful: `{"users":[ShortUserInfo,ShortUserInfo,...]}`
           "sUser":<ShortUserInfo>, #OPTIONAL - absent for open games where the silver player is not yet determined
           "gTC":<TimeControl>, #Time control for Gold
           "sTC":<TimeControl>, #Time control for Silver
-          "rated":<Bool>, #Whether the game is used for rating calculations
+          "rated":<Bool>, #Whether the game should be used for ratings. "countForStats" (see above) must also be true for a game to actually count.
           "postal":<Bool>, #Whether the game is a postal game
           "gameType":<GameType>,
           "tags":[<String>,<String>,...], #Tags indicating games that belong to various events, etc.
@@ -265,23 +268,23 @@ To get the metadata about a set of games:
 
 Legal keys and values:
 
-    open=<Bool>          #Require games to be open or not, default false
-    active=<Bool>        #Require games to be active or not, default false
-    rated=<Bool>         #Require games to be rated or not
-    postal=<Bool>        #Require games to be postal or not 
-    gameType=<String>    #Restrict to games with a certain gameType
-    user1=<UserName>     #Involves the given user
-    user2=<UserName>     #Involves the given user
-    gUser=<UserName>     #Gold player is the given user
-    sUser=<UserName>     #Silver player is the given user
-    creator=<UserName>   #Game creator is the specified user. Must also specify open=true.
-    creatorNot=<UserName>#Game creator is NOT the specified user. Must also specify open=true.
-    minTime=<Timestamp>  #Game ends on or after this, or for open/active games, created/started on or after this
-    maxTime=<Timestamp>  #Game ends on or before this, or for open/active games, created/started on or before this
-    minDateTime=<String> #Same as minTime, but parses a date+time+zone string.*
-    maxDateTime=<String> #Same as minTime, but parses a date+time+zone string.*
-    zone=<String>        #Timezone for mindate and maxdate, default UTC, TODO - Not implemented
-    limit=<Int>          #Limit the number of returned games to this many (default 50, max 1000)
+    open=<Bool>            #Require games to be open or not, default false
+    active=<Bool>          #Require games to be active or not, default false
+    rated=<Bool>           #Require games to be rated or not
+    postal=<Bool>          #Require games to be postal or not 
+    gameType=<String>      #Restrict to games with a certain gameType
+    user1=<UserName>       #Involves the given user
+    user2=<UserName>       #Involves the given user
+    gUser=<UserName>       #Gold player is the given user
+    sUser=<UserName>       #Silver player is the given user
+    creator=<UserName>     #Game creator is the specified user. Must also specify open=true.
+    creatorNot=<UserName>  #Game creator is NOT the specified user. Must also specify open=true.
+    minTime=<Timestamp>    #Game ends on or after this, or for open/active games, created/started on or after this
+    maxTime=<Timestamp>    #Game ends on or before this, or for open/active games, created/started on or before this
+    minDateTime=<String>   #Same as minTime, but parses a date+time+zone string.*
+    maxDateTime=<String>   #Same as minTime, but parses a date+time+zone string.*
+    includeUncounted=<Bool>#If true, include games where countForStats==false (by default, searches exclude such games)
+    limit=<Int>            #Limit the number of returned games to this many (default 50, max 1000)
 
     * Accepted datetime formats are ISO8601 and similar: "yyyy-MM-dd'T'HH-mm-ss" plus a timezone. 
       Timezones can be specified both as "(+|-)ZZ:ZZ" such as "+05:00" or "-06:00" 
@@ -419,6 +422,9 @@ To resign a game:
 `POST /games/<GameID>/actions/resign {"gameAuth":<GameAuth>}`  
 If successful: `<Message>`  
 
+Games resigned or otherwise lost where the losing player never made a single move will not be counted for statistics or ratings (even if the game would otherwise be marked as rated). 
+See "countForStats" and "includeUncounted" fields/parameters above.
+
 #### `/games/<GameID>/actions/move`
 To make a move:
 
@@ -431,6 +437,9 @@ To make a move:
 If successful: `<Message>`  
 
 Moves should be sent in standard Arimaa notation (http://arimaa.com/arimaa/learn/notation.html). A move of "resign" and "resigns" are both alternative ways to resign in addition to the `/games/<GameID>/actions/resign` query. Undos/takebacks are not supported.
+
+Games resigned or otherwise lost where the losing player never made a single move will not be counted for statistics or ratings (even if the game would otherwise be marked as rated). 
+See "countForStats" and "includeUncounted" fields/parameters above.
 
 ## Chat Queries
 
