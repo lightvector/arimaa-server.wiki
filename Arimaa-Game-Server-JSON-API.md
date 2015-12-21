@@ -4,7 +4,7 @@ Below is a description of the server queries implemented so far for the back-end
 NOTE: At the moment, because the server is still in development, the format and behavior of any query or response is still subject to change.
 
 API is as of 
-https://github.com/lightvector/arimaa-server/commit/508d564523279553f8ef9ec519ab734056dbd870
+https://github.com/lightvector/arimaa-server/commit/81fa5704421f2900af0394287a056887c29859be
 
 All requests and responses are in JSON.
 
@@ -104,7 +104,8 @@ If successful: `{"users":[ShortUserInfo,ShortUserInfo,...]}`
 
         <ShortUserInfo> = {
           "name":<Username>,
-          "rating":<Double>,
+          "rating":<Double>,      #Elo-style rating, based on internal rating model.
+          "ratingStdev":<Double>, #Measure of uncertainty of rating
           "isBot":<Bool>,
           "isGuest":<Bool>
         }
@@ -450,8 +451,10 @@ See "countForStats" and "includeUncounted" fields/parameters above.
           "id":<Long>, #A per-channel identifier for this line of chat that increments per line
           "channel":<ChatChannel>,
           "username":<Username>,
-          "text":<String>,
-          "timestamp":<Timestamp>
+          "timestamp":<Timestamp>,
+          "event":<String>, #"msg", "join", "leave", "timeout" - indicates what happened
+          "label":<String>, #OPTIONAL - used for things like the turn number at the time of the message for in-game chat.
+          "text":<String>   #OPTIONAL - only exists for "msg" events. The text the user wrote.
         }
 
 ### Queries:
