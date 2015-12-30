@@ -173,7 +173,7 @@ If successful: `{"users":[ShortUserInfo,ShortUserInfo,...]}`
     For example, a game with:  
    `initialTime=930, delay=15, maxMoveTime=60, overtimeAfter=80`  
     would be:  
-    `15m30s~15s(1m max/mv)(max 80t)`  
+    `15m30s~15s(1m max/mv)(ovt 80t)`  
     A postal game with:  
     `initialTime=1209600,increment=129600,maxReserve=1814400`  
      would be:  
