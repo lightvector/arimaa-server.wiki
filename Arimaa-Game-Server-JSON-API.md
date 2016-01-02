@@ -4,7 +4,7 @@ Below is a description of the server queries implemented so far for the back-end
 NOTE: At the moment, because the server is still in development, the format and behavior of any query or response is still subject to change.
 
 API is as of 
-https://github.com/lightvector/arimaa-server/commit/81fa5704421f2900af0394287a056887c29859be
+https://github.com/lightvector/arimaa-server/commit/32b24aa2c48e0c73694e4643280f94c7fc32d37a
 
 All requests and responses are in JSON.
 
@@ -33,6 +33,13 @@ All queries return `<Error>` if not successful.
 To register an account:  
     `POST /accounts/register {"username":<Username>,"email":<String>,"password":<String>,"isBot":<Bool>}`  
     If successful: `{"username":<Username>,"siteAuth":<SiteAuth>}`  
+
+#### `/accounts/verifyEmail`
+To verify an email address and complete the registration of a new account:  
+`POST /accounts/verifyEmail {"username":<Username>,"verifyAuth":<String>}`  
+If successful: `<Message>`  
+
+"verifyAuth" should be the authentication token received from the email triggered by the register query. Accounts whose emails have not been verified will be cleaned up and deleted periodically.
 
 #### `/accounts/forgotPassword`
 To request a password reset:  
@@ -96,6 +103,11 @@ If successful: `{"value":<Boolean>}`
 To get a list of all logged-in users:  
 `POST /accounts/usersLoggedIn {}`  
 If successful: `{"users":[ShortUserInfo,ShortUserInfo,...]}`  
+
+#### `/accounts/<Username>/<SiteAuth>/notifications`
+To get a list notifications to be displayed to the user:
+`GET /accounts/<Username>/<SiteAuth>/notifications`  
+If successful: `[<String>,<String>,...]`  
 
 ## Gameroom Queries
 
