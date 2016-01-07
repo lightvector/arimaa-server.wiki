@@ -4,7 +4,7 @@ Below is a description of the server queries implemented so far for the back-end
 NOTE: At the moment, because the server is still in development, the format and behavior of any query or response is still subject to change.
 
 API is as of 
-https://github.com/lightvector/arimaa-server/commit/32b24aa2c48e0c73694e4643280f94c7fc32d37a
+https://github.com/lightvector/arimaa-server/commit/6504ac7e8330c60dfb4f61ec96c3959e800997ba
 
 All requests and responses are in JSON.
 
@@ -148,6 +148,11 @@ If successful: `[<String>,<String>,...]`
         <GameResult> = {
           "winner":<String>, #"g" or "s", or "n" if there was no winner
           "reason":<EndingReason>,
+          #The time that the turn began for the player-to-move on the turn the game ended. On a normal 
+          #game end (goal/elim/immo), this is equal to endTime, on resignation or timeout it is the 
+          #start-of-turn time for the player whose turn it was when the resignation/timeout occured.
+          "lastMoveStartTime":<Timestamp>
+          #The time this game ended with this result, whether due to a move being played, or due to resignation or timeout or anything else
           "endTime":<Timestamp>,
           #Whether this game was counted for statistics/ratings (as opposed to being invalidated for being too short or manually)
           #Normally, games where the losing player never made any moves are not counted, even if otherwise marked as rated games.
