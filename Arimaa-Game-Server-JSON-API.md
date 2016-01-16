@@ -4,7 +4,7 @@ Below is a description of the server queries implemented so far for the back-end
 NOTE: At the moment, because the server is still in development, the format and behavior of any query or response is still subject to change.
 
 API is as of 
-https://github.com/lightvector/arimaa-server/commit/6504ac7e8330c60dfb4f61ec96c3959e800997ba
+https://github.com/lightvector/arimaa-server/commit/ea4215cee07e8f831b9cee2d8edf2849a43085ce
 
 All requests and responses are in JSON.
 
@@ -40,6 +40,11 @@ To verify an email address and complete the registration of a new account:
 If successful: `<Message>`  
 
 "verifyAuth" should be the authentication token received from the email triggered by the register query. Accounts whose emails have not been verified will be cleaned up and deleted periodically.
+
+#### `/accounts/resendVerifyEmail`
+To resend the email for completing registration of a new account:  
+`POST /accounts/resendVerifyEmail {"username":<Username>,"siteAuth":<String>}`  
+If successful: `<Message>`  
 
 #### `/accounts/forgotPassword`
 To request a password reset:  
