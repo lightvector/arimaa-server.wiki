@@ -4,7 +4,7 @@ Below is a description of the server queries implemented so far for the back-end
 NOTE: At the moment, because the server is still in development, the format and behavior of any query or response is still subject to change.
 
 API is as of 
-https://github.com/lightvector/arimaa-server/commit/ea4215cee07e8f831b9cee2d8edf2849a43085ce
+https://github.com/lightvector/arimaa-server/commit/7b3e28c7ba46757c34cbda6f5748a2478a044e43
 
 All requests and responses are in JSON.
 
@@ -31,8 +31,13 @@ All queries return `<Error>` if not successful.
 ## Account-related Queries
 #### `/accounts/register`
 To register an account:  
-    `POST /accounts/register {"username":<Username>,"email":<String>,"password":<String>,"isBot":<Bool>}`  
-    If successful: `{"username":<Username>,"siteAuth":<SiteAuth>}`  
+    `POST /accounts/register {"username":<Username>,"email":<String>,"password":<String>,"isBot":<Bool>,"priorRating":<String>}`  
+    `POST /accounts/register {"username":<Username>,"email":<String>,"password":<String>,"isBot":<Bool>,"priorRating":<String>,"oldSiteAuth":<SiteAuth>}`  
+If successful: `{"username":<Username>,"siteAuth":<SiteAuth>}`  
+
+"priorRating" indicates an estimate of the the player's rating that the server will use as an initial guess.
+
+If you are currently logged into as a guest with some SiteAuth and are attempting to register an account with that username , you can provide "oldSiteAuth" to avoid failing due to the overlapping username.
 
 #### `/accounts/verifyEmail`
 To verify an email address and complete the registration of a new account:  
@@ -92,7 +97,10 @@ NOTE: Usernames are *not* case specific for logging in. However, the case used f
 #### `/accounts/loginGuest`
 To log in without creating a permanent account:  
 `POST /accounts/login {"username":<Username>}`  
+`POST /accounts/login {"username":<Username>,"oldSiteAuth":<SiteAuth>}`  
 If successful: `{"username":<Username>,"siteAuth":<SiteAuth>}`  
+
+If you were currently logged into as a guest with some SiteAuth and are attempting to re-log in as that guest again, you can provide "oldSiteAuth" to avoid failing due to the overlapping username.
 
 #### `/accounts/logout`
 To log out:  
