@@ -4,7 +4,7 @@ Below is a description of the server queries implemented so far for the back-end
 NOTE: At the moment, because the server is still in development, the format and behavior of any query or response is still subject to change.
 
 API is as of 
-https://github.com/lightvector/arimaa-server/commit/7b3e28c7ba46757c34cbda6f5748a2478a044e43
+https://github.com/lightvector/arimaa-server/commit/03e993a52c7480efbc5c9035804c25c7859f9330
 
 All requests and responses are in JSON.
 
@@ -191,7 +191,9 @@ If successful: `[<String>,<String>,...]`
 
           #Option for soft-capping the maximum total length of a game.
           #If present, after this many full turns pass, go into overtime and thereafter decrease "increment" and "delay" 
-          #exponentially, multiplying by (1-1/30) each turn (on average, halving approximately every 20 full turns).
+          #exponentially, multiplying by (1-1/30) at the end of each full turn (on average, halving approximately every 20 full turns).
+          #For example, if this is 70, then at the end of each turn 71s, 72s, 73s,... the increment/delay will multiply by 29/30,
+          #and the total amount of time ever available for a player will be initialTime + (increment + delay) * (70 + 30). 
           "overtimeAfter":<Int> #OPTIONAL
         }
 
@@ -201,9 +203,9 @@ If successful: `[<String>,<String>,...]`
     where times are displayed using suffixes in {s,m,h,d} for seconds, minutes, hours, days, respectively.
 
     For example, a game with:  
-   `initialTime=930, delay=15, maxMoveTime=60, overtimeAfter=80`  
+   `initialTime=930, delay=15, maxMoveTime=60, overtimeAfter=70`  
     would be:  
-    `15m30s~15s(1m max/mv)(ovt 80t)`  
+    `15m30s~15s(1m max/mv)(ovt 70t)`  
     A postal game with:  
     `initialTime=1209600,increment=129600,maxReserve=1814400`  
      would be:  
